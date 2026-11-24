@@ -1,0 +1,115 @@
+buildscript {
+    repositories {
+        maven { url 'https://maven.minecraftforge.net/' }
+        maven { url 'https://repo.spongepowered.org/repository/maven-public/' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:2.1-SNAPSHOT'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle.forge'
+
+version = '0.1.0'
+group = 'dev.halite'
+archivesBaseName = 'halite-1.8.9'
+
+sourceCompatibility = targetCompatibility = 1.8
+compileJava.options.encoding = 'UTF-8'
+
+minecraft {
+    version = '1.8.9-11.15.1.2318-1.8.9'
+    runDir = 'run'
+    // MCP mappings shipped for 1.8.9. Names used by this mod (uploadChunk,
+    // renderChunkLayer, getVertexBufferByLayer, ...) are MCP names, so the
+    // mapping set has to match. stable_22 is the 1.8.9 set.
+    mappings = 'stable_22'
+    makeObfSourceJar = false
+}
+
+repositories {
+    // Old /maven path is retired; the repository manager path still serves
+    // mixin 0.7.11-SNAPSHOT metadata and jars.
+    maven { url 'https://repo.spongepowered.org/repository/maven-public/' }
+    mavenCentral()
+}
+
+dependencies {
+    // Mixin 0.7.11 is the last runtime that supports LaunchWrapper/Forge 1.8.9.
+    // launchwrapper/guava/gson are already on Forge's classpath - never bundle
+    // a second copy or Mixin's service loader picks the wrong one.
+    compile('org.spongepowered:mixin:0.7.11-SNAPSHOT') {
+        exclude module: 'launchwrapper'
+        exclude module: 'guava'
+        exclude module: 'gson'
+        exclude module: 'commons-io'
+        exclude module: 'log4j-core'
+    }
+}
+
+// Mixin resolves @Inject/@Accessor targets by name, so a release jar needs a
+// refmap that translates the MCP names used in source to SRG names. Mixin's
+// own annotation processor can produce it if it is pointed at the MCP->SRG
+// mapping ForgeGradle generated during setupDecompWorkspace / genSrgs.
+// Without the mapping the processor hard-fails the build, so fall back to
+// -proc:none for a plain dev build.
+def haliteRefMap = file("${buildDir}/tmp/halite.refmap.json")
+def haliteSrg = fileTree("${gradle.gradleUserHomeDir}/caches/minecraft/de/oceanlabs/mcp/mcp_stable") {
+    include "**/${project.minecraft.mappings.replace('stable_', '')}/srgs/mcp-srg.srg"
+}.files.find()
+
+compileJava {
+    if (haliteSrg != null) {
+        options.compilerArgs += [
+                "-AoutRefMapFile=${haliteRefMap}",
+                '-AdefaultObfuscationEnv=searge',
+                "-AreobfSrgFile=${haliteSrg}"
+        ]
+    } else {
+        logger.lifecycle('Halite: MCP->SRG mapping not found, building without a refmap (dev only).')
+        options.compilerArgs += ['-proc:none']
+    }
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'mcversion', project.minecraft.version
+    dependsOn compileJava
+
+    from(sourceSets.main.resources.srcDirs) {
+        include 'mcmod.info'
+        expand 'version': project.version, 'mcversion': project.minecraft.version
+    }
+    from(sourceSets.main.resources.srcDirs) {
+        exclude 'mcmod.info'
+    }
+
+    // Ship the generated refmap next to the mixin config.
+    if (haliteRefMap.exists()) {
+        from(haliteRefMap) {
+            rename { 'halite.refmap.json' }
+        }
+    }
+}
+
+// In production, FML reads FMLCorePlugin from the manifest. In a ForgeGradle
+// dev run there is no manifest on the classpath, so the coremod is loaded with
+// -Dfml.coreMods.load instead. Both paths end in HaliteCorePlugin, which
+// starts Mixin and registers halite.mixins.json.
+jar {
+    manifest {
+        attributes(
+                'FMLCorePlugin': 'dev.halite.core.HaliteCorePlugin',
+                'FMLCorePluginContainsFMLMod': 'true',
+                'ForceLoadAsMod': 'true',
+                'MixinConfigs': 'halite.mixins.json'
+        )
+    }
+}
+
+runClient {
+    jvmArgs '-Dfml.coreMods.load=dev.halite.core.HaliteCorePlugin'
+    jvmArgs '-Dhalite.debug=true'
+}
+

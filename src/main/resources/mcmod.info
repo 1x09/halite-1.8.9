@@ -1,0 +1,17 @@
+[
+  {
+    "modid": "halite",
+    "name": "Halite",
+    "description": "A terrain renderer for Minecraft 1.8/1.8.9 that batches chunk geometry into region buffers to cut draw calls. Independent re-implementation of ideas from Sodium; not affiliated with CaffeineMC.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "url": "",
+    "updateUrl": "",
+    "authorList": ["Halite contributors"],
+    "credits": "Inspired by Sodium (CaffeineMC / JellySquid). No Sodium source code is included.",
+    "logoFile": "",
+    "screenshots": [],
+    "parent": "",
+    "useDependencyInformation": false
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.7.11",
+  "package": "dev.halite.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "refmap": "halite.refmap.json",
+  "client": [
+    "MixinChunkRenderContainer",
+    "MixinChunkRenderDispatcher",
+    "MixinRenderChunk",
+    "MixinRenderGlobal",
+    "MixinVboRenderList"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
