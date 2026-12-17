@@ -3,20 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#171915">
+  <meta name="theme-color" content="#ffffff">
   <meta name="description" content="Halite is a Forge 1.8.9 experiment in batching Minecraft terrain chunk meshes into region buffers.">
   <title>Halite / Minecraft 1.8.9</title>
   <style>
     :root {
-      color-scheme: dark;
-      --paper: #171915;
-      --ink: #e7e4d8;
-      --muted: #a6a69a;
-      --quiet: #777a6e;
-      --rule: #383b32;
-      --green: #b7c98a;
+      color-scheme: light;
+      --paper: #ffffff;
+      --ink: #1f2328;
+      --muted: #59636e;
+      --quiet: #656d76;
+      --rule: #d1d9e0;
+      --blue: #0969da;
+      --green: #1a7f37;
+      --surface: #f6f8fa;
       --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-      --sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
     }
 
     * { box-sizing: border-box; }
@@ -28,14 +30,13 @@
       background: var(--paper);
       color: var(--ink);
       font: 16px/1.65 var(--sans);
-      -webkit-font-smoothing: antialiased;
     }
 
-    a { color: var(--green); text-underline-offset: .2em; }
-    a:hover { color: var(--ink); }
-    a:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+    a { color: var(--blue); text-underline-offset: .15em; }
+    a:hover { text-decoration-thickness: 2px; }
+    a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 
-    .page { width: min(940px, calc(100% - 48px)); margin-inline: auto; }
+    .page { width: min(980px, calc(100% - 48px)); margin-inline: auto; }
 
     .skip-link {
       position: absolute;
@@ -52,72 +53,59 @@
       align-items: center;
       justify-content: space-between;
       gap: 24px;
-      min-height: 68px;
+      min-height: 62px;
       border-bottom: 1px solid var(--rule);
-      font: 12px var(--mono);
+      font: 13px var(--sans);
     }
-    .site-name { color: var(--ink); text-decoration: none; }
-    .site-name span { color: var(--quiet); }
-    .nav { display: flex; flex-wrap: wrap; gap: 22px; }
+    .site-name { color: var(--ink); font-weight: 600; text-decoration: none; }
+    .site-name span { color: var(--muted); font-weight: 400; }
+    .nav { display: flex; flex-wrap: wrap; gap: 20px; }
     .nav a { color: var(--muted); text-decoration: none; }
-    .nav a:hover { color: var(--ink); }
+    .nav a:hover { color: var(--blue); text-decoration: underline; }
 
-    main { padding: 66px 0 84px; }
+    main { padding: 32px 0 52px; }
 
-    .intro {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 230px;
-      gap: 52px;
-      align-items: center;
-      padding-bottom: 48px;
-    }
+    .intro { padding-bottom: 30px; }
 
-    .eyebrow, .section-label, .diagram-label, dt, .fine-print {
-      color: var(--quiet);
-      font: 11px/1.5 var(--mono);
-      letter-spacing: .06em;
-      text-transform: uppercase;
-    }
+    .eyebrow { margin-bottom: 5px; color: var(--muted); font-size: 13px; }
+    dt, .fine-print { color: var(--quiet); font-size: 12px; }
 
     h1 {
-      margin: 9px 0 13px;
-      font-size: clamp(42px, 8vw, 68px);
-      font-weight: 560;
-      letter-spacing: -.065em;
-      line-height: 1;
+      margin: 0 0 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--rule);
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: -.03em;
+      line-height: 1.25;
     }
 
-    .summary { max-width: 610px; margin: 0; color: var(--muted); font-size: 17px; }
+    .summary { max-width: 760px; margin: 0; color: var(--muted); }
     .summary strong { color: var(--ink); font-weight: 600; }
-
-    .diagram {
-      width: 100%;
-      max-width: 230px;
-      justify-self: end;
-      color: var(--green);
-    }
-    .diagram svg { display: block; width: 100%; height: auto; }
-    .diagram-label { display: block; margin-top: 9px; text-align: right; }
 
     .project-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 9px 20px;
-      margin-top: 23px;
-      font: 12px var(--mono);
+      gap: 8px 18px;
+      margin-top: 15px;
+      font-size: 13px;
     }
 
     .section {
-      display: grid;
-      grid-template-columns: 150px minmax(0, 1fr);
-      gap: 30px;
-      padding: 25px 0 29px;
+      padding: 22px 0 26px;
       border-top: 1px solid var(--rule);
     }
 
-    .section-label { padding-top: 4px; }
+    .section-label { display: none; }
     .section-content { min-width: 0; }
-    h2 { margin: 0 0 14px; font-size: 21px; font-weight: 550; letter-spacing: -.025em; }
+    h2 {
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--rule);
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -.02em;
+    }
     p { margin: 0 0 12px; color: var(--muted); }
     p:last-child { margin-bottom: 0; }
 
@@ -127,7 +115,7 @@
       gap: 12px;
       margin-bottom: 12px;
     }
-    .status-line strong { color: var(--green); font: 12px var(--mono); font-weight: 500; }
+    .status-line strong { color: var(--green); font: 12px var(--mono); font-weight: 600; }
     .status-line span { color: var(--quiet); font-size: 13px; }
 
     .facts {
@@ -136,7 +124,7 @@
       gap: 17px 30px;
       margin: 18px 0 0;
     }
-    .fact { border-top: 1px solid var(--rule); padding-top: 9px; }
+    .fact { padding-top: 4px; }
     dt { margin-bottom: 4px; }
     dd { margin: 0; color: var(--ink); font: 13px/1.6 var(--mono); }
 
@@ -144,14 +132,15 @@
       overflow-x: auto;
       margin: 17px 0 10px;
       padding: 13px 16px;
-      border-left: 2px solid var(--green);
-      background: #11130f;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      background: var(--surface);
       color: var(--ink);
       font: 12px/1.8 var(--mono);
       white-space: pre;
     }
     .build .comment { color: var(--quiet); }
-    .fine-print { letter-spacing: 0; text-transform: none; }
+    .fine-print { letter-spacing: 0; }
 
     .settings {
       width: 100%;
@@ -166,7 +155,13 @@
     }
     .settings th { color: var(--ink); font: 12px var(--mono); font-weight: 400; }
     .settings td { color: var(--muted); }
-    code { color: var(--ink); font: .95em var(--mono); }
+    code {
+      padding: .15em .35em;
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--ink);
+      font: .9em var(--mono);
+    }
 
     footer {
       display: flex;
@@ -175,19 +170,15 @@
       padding: 18px 0 28px;
       border-top: 1px solid var(--rule);
       color: var(--quiet);
-      font: 11px/1.7 var(--mono);
+      font: 12px/1.7 var(--sans);
     }
     .footer-links { display: flex; flex-wrap: wrap; gap: 16px; }
 
     @media (max-width: 650px) {
-      .page { width: min(100% - 36px, 940px); }
+      .page { width: min(100% - 36px, 980px); }
       .masthead { align-items: flex-start; flex-direction: column; justify-content: center; gap: 9px; padding: 15px 0; }
       .nav { gap: 16px; }
-      main { padding-top: 48px; }
-      .intro { grid-template-columns: 1fr; gap: 28px; }
-      .diagram { justify-self: start; max-width: 210px; }
-      .diagram-label { text-align: left; }
-      .section { grid-template-columns: 1fr; gap: 10px; }
+      main { padding-top: 24px; }
       .facts { gap: 14px 18px; }
       footer { flex-direction: column; }
     }
@@ -226,22 +217,6 @@
           <a href="https://github.com/1x09/halite-1.8.9/blob/main/NOTICE.md">Notices&nbsp;↗</a>
         </div>
       </div>
-      <figure class="diagram">
-        <svg viewBox="0 0 230 150" role="img" aria-labelledby="diagram-title diagram-desc">
-          <title id="diagram-title">Region buffer layout</title>
-          <desc id="diagram-desc">A wireframe region divided into eight columns, four rows, and eight depth slices. One chunk cell is highlighted.</desc>
-          <g fill="none" stroke="currentColor" stroke-width="1">
-            <path d="M22 48 112 13l96 38-96 39z" opacity=".8"/>
-            <path d="M22 48v49l90 40V90M208 51v46l-96 40"/>
-            <path d="m22 60 90 38 96-38M22 72l90 38 96-38M22 84l90 38 96-38"/>
-            <path d="m45 39 90 38M67 30l90 38M90 21l90 38M45 58v49m23-39v50m22-40v50m22-40v50m23-61v50m23-59v50m23-60v50"/>
-          </g>
-          <path d="m45 39 22-9 23 9v11l-23 9-22-9z" fill="currentColor" fill-opacity=".26" stroke="currentColor"/>
-          <path d="m45 39 22-9 23 9-23 9z" fill="currentColor" fill-opacity=".65" stroke="currentColor"/>
-          <text x="22" y="146" fill="#777a6e" font-family="monospace" font-size="9">CHUNK REGION / 8 x 4 x 8</text>
-        </svg>
-        <figcaption class="diagram-label">One VBO per region and render layer</figcaption>
-      </figure>
     </section>
 
     <section class="section" id="status" aria-labelledby="status-heading">
